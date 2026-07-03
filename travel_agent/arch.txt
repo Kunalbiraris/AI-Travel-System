@@ -1,0 +1,6 @@
+travel agent. intelligent agejnt that can plan my entire travel gives me itineraries 
+ ask some questions?
+based on the input 
+
+1) web search - Tool destination, flights, infomation 
+2) collect - collate and provide smart response cust

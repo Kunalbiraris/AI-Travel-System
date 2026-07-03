@@ -1,0 +1,9 @@
+#Crew AI self reflection document extractor -> any doc, wothout need complex
+
+#build
+
+need help with 3 agents
+1) extraction agent - read pdf, extarct data
+2) validation agent - check accuracy 
+3) reflection agent - learnn from mistakes
+memory - stores learned patterns (mistakes) -> critical 
