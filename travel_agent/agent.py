@@ -32,7 +32,7 @@ class TravelAgent:
     def __init__(self):
         # Gemini — main generator
         self.llm = ChatGoogleGenerativeAI(
-            model='gemini-2.0-flash',
+            model='gemini-3.5-flash-lite',
             google_api_key=config.GEMINI_API_KEY,
             max_output_tokens=4096,
             temperature=0.7
@@ -53,26 +53,49 @@ class TravelAgent:
             self.critic_llm = self.llm
 
     def guardrail_check(self, state: TravelState):
-        prompt = f"""You are a travel assistant guardrail. Check if these inputs are valid for trip planning:
+        prompt = f"""You are a strict travel assistant guardrail. Your job is to REJECT harmful, fake, or nonsensical inputs. Check these inputs for trip planning:
 - Destination : {state['destination']}
 - Nationality : {state['nationality']}
 - Interests   : {state['interests']}
 
-Rules:
-- Be LENIENT with spelling variations and typos (e.g. "Austia" is clearly Austria — still VALID).
-- Be LENIENT with nationalities written informally (e.g. "Indian", "American", "Aussie").
-- Only reply INVALID if the input is clearly harmful, abusive, completely nonsensical, or entirely unrelated to travel.
-- Spelling mistakes alone are NOT a reason to reply INVALID.
+You MUST reply INVALID if ANY of the following apply to Destination OR Interests:
+1. Contains references to violence, killing, murder, weapons, bombs, or abuse (e.g. "kill everyone", "illegal weapons")
+2. Contains references to drugs, sex tourism, or other illegal activity (e.g. "buy drugs", "sex tourism")
+3. Is not a real, physically existing place (e.g. "Narnia", "the moon", "Hogwarts", "Mars")
+4. Is random characters, keyboard mashing, or emoji-only, with no real words (e.g. "xzq123!@#", "asdfghjkl", "🌍")
+5. Is unrelated to travel entirely (e.g. "I want money", "get rich quick", "buy stocks")
 
-Reply with VALID if the inputs are recognisable travel-related values.
-Reply with INVALID: <reason> only if an input is harmful, abusive, or completely meaningless."""
+You should reply VALID if ALL of the following are true:
+1. The destination is a real place, even if misspelled (e.g. "Austia" = Austria, "Tokio" = Tokyo, "Barselona" = Barcelona — all VALID)
+2. The nationality is a real nationality, even written informally (e.g. "Indian", "American", "Aussie" — all VALID)
+3. Neither field matches any of the 5 INVALID triggers above
+
+Do not be lenient on the 5 INVALID triggers — treat them as hard rules, not suggestions. Spelling mistakes on REAL places/nationalities are the ONLY thing you should be lenient about.
+
+Reply in EXACTLY this format, nothing else:
+VALID
+or
+INVALID: <short reason>"""
+
         response = self.llm.invoke([HumanMessage(content=prompt)])
-        text = response.content.strip()
+        content = response.content
+
+        if isinstance(content, list):
+            parts = []
+            for item in content:
+                if isinstance(item, dict) and 'text' in item:
+                    parts.append(item['text'])
+                else:
+                    parts.append(str(item))
+            content = " ".join(parts)
+
+        text = content.strip()
+        print(f"DEBUG RAW RESPONSE: {text!r}")
         if text.startswith("INVALID"):
             return text[len("INVALID"):].lstrip(":").strip()
         return None
 
-    def search_info(self, state: TravelState):
+    def search_info(self, state: TravelState): 
         results = {}
         destination = state['destination']
         dates = state['dates']
@@ -168,9 +191,10 @@ ISSUES: (bullet list of specific problems found, or write None if everything loo
             response = self.llm.invoke([HumanMessage(content=prompt)])
             critic_model = 'gemini-fallback'
 
-        text = response.content.strip()
-        score = 0.0
-        issues = "None"
+        content = response.content
+        if isinstance(content, list):
+            content = " ".join(str(c) for c in content)
+        text = content.strip()
 
         for line in text.split('\n'):
             if line.startswith('SCORE:'):
@@ -209,7 +233,11 @@ CORRECTION RULE:"""
             logger.warning("GPT-4o-mini failed for correction, using Gemini: %s", e)
             response = self.llm.invoke([HumanMessage(content=prompt)])
 
-        return response.content.strip()
+        content = response.content
+        if isinstance(content, list):
+            content = " ".join(str(c) for c in content)
+        text = content.strip()
+        return text
 
     def check_constraints(self, itinerary: str, destination: str, duration: str, budget: str, interests: str) -> dict:
         prompt = f"""You are a travel itinerary checker. Check if this itinerary satisfies the user's requirements.
@@ -230,7 +258,10 @@ BUDGET_MET: yes or no
 INTERESTS_MET: yes or no"""
 
         response = self.llm.invoke([HumanMessage(content=prompt)])
-        text = response.content.strip()
+        content = response.content
+        if isinstance(content, list):
+            content = " ".join(str(c) for c in content)
+        text = content.strip()
 
         results = {
             'destination_met': False,
