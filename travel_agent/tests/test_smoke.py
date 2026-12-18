@@ -10,15 +10,15 @@ from conftest import VALID_ANSWERS
 class TestFlaskStartup:
     def test_app_module_imports_without_error(self):
         """The Flask app module must import cleanly (no crash on missing key etc.)."""
-        import app  # noqa: F401 — just checking the import
+        import app
         assert app.app is not None
 
     def test_agent_module_imports_without_error(self):
-        import agent  # noqa
+        import agent
         assert hasattr(agent, 'TravelAgent')
 
     def test_config_module_imports_without_error(self):
-        import config  # noqa
+        import config
         assert hasattr(config, 'GEMINI_API_KEY')
         assert hasattr(config, 'TAVILY_API_KEY')
 

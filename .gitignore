@@ -10,7 +10,6 @@ output.log
 .vscode/
 .pytest_cache/
 
-# Answer keys and private rating files
 rating_key.json
 survey_key.json
 ratings_template.csv

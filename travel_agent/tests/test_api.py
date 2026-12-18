@@ -12,8 +12,6 @@ def _resp(content):
     return m
 
 
-# ── POST /plan — happy path ──────────────────────────────────────────────────
-
 class TestPlanEndpointHappyPath:
     def test_returns_200_for_valid_payload(self, flask_client, mock_llm):
         resp = flask_client.post('/plan', json={'answers': VALID_ANSWERS})
@@ -37,8 +35,6 @@ class TestPlanEndpointHappyPath:
         assert 'application/json' in resp.content_type
 
 
-# ── POST /plan — validation errors ──────────────────────────────────────────
-
 class TestPlanEndpointValidation:
     def test_missing_answers_key_returns_400(self, flask_client):
         resp = flask_client.post('/plan', json={})
@@ -58,7 +54,6 @@ class TestPlanEndpointValidation:
 
     def test_non_json_body_is_handled(self, flask_client):
         resp = flask_client.post('/plan', data="not json", content_type='text/plain')
-        # Should not return 500 — either 400 or agent handles gracefully
         assert resp.status_code in (400, 200)
 
     def test_guardrail_rejection_returned_as_itinerary(self, flask_client, mock_llm):
@@ -70,8 +65,6 @@ class TestPlanEndpointValidation:
         assert 'itinerary' in body
         assert 'Invalid input' in body['itinerary']
 
-
-# ── POST /plan — edge cases ──────────────────────────────────────────────────
 
 class TestPlanEndpointEdgeCases:
     def test_budget_with_euro_symbol_processed(self, flask_client, mock_llm):
@@ -91,8 +84,6 @@ class TestPlanEndpointEdgeCases:
         resp = flask_client.post('/plan', json={'answers': answers})
         assert resp.status_code == 200
 
-
-# ── GET / ────────────────────────────────────────────────────────────────────
 
 class TestIndexRoute:
     def test_get_index_returns_html(self, flask_client):

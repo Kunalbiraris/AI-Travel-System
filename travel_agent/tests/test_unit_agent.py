@@ -12,20 +12,16 @@ def _make_response(content):
     return m
 
 
-# ── plan_trip: answer parsing ────────────────────────────────────────────────
-
 class TestPlanTripParsing:
     def test_destination_parsed_correctly(self, travel_agent):
         agent, llm, tavily = travel_agent
         agent.plan_trip(VALID_ANSWERS)
-        # The state passed to guardrail_check contains destination="Tokyo"
         call_args = llm.invoke.call_args_list[0][0][0]
         assert "Tokyo" in call_args[0].content
 
     def test_dates_parsed_from_combined_answer(self, travel_agent):
         agent, llm, tavily = travel_agent
         agent.plan_trip(VALID_ANSWERS)
-        # Guardrail prompt does not include dates, but itinerary prompt does
         itinerary_call = llm.invoke.call_args_list[1][0][0]
         assert "June 2027" in itinerary_call[0].content
 
@@ -51,7 +47,7 @@ class TestPlanTripParsing:
         agent.plan_trip(answers)
         itinerary_call = llm.invoke.call_args_list[1][0][0]
         prompt_text = itinerary_call[0].content
-        assert "150050" not in prompt_text    # the old bug
+        assert "150050" not in prompt_text
         assert "1500" in prompt_text
 
     def test_budget_with_currency_symbol_stripped(self, travel_agent):
@@ -69,7 +65,7 @@ class TestPlanTripParsing:
         answers[2] = "not-a-number"
         agent.plan_trip(answers)
         itinerary_call = llm.invoke.call_args_list[1][0][0]
-        assert "1000" in itinerary_call[0].content   # default fallback
+        assert "1000" in itinerary_call[0].content
 
     def test_duration_invalid_falls_back_to_default(self, travel_agent):
         agent, llm, tavily = travel_agent
@@ -77,7 +73,7 @@ class TestPlanTripParsing:
         answers[1] = "two weeks"
         agent.plan_trip(answers)
         itinerary_call = llm.invoke.call_args_list[1][0][0]
-        assert "5 days" in itinerary_call[0].content   # default fallback
+        assert "5 days" in itinerary_call[0].content
 
     def test_nationality_passed_through(self, travel_agent):
         agent, llm, tavily = travel_agent
@@ -91,8 +87,6 @@ class TestPlanTripParsing:
         itinerary_call = llm.invoke.call_args_list[1][0][0]
         assert "Culture" in itinerary_call[0].content
 
-
-# ── plan_trip: insufficient answers ─────────────────────────────────────────
 
 class TestPlanTripInsufficientAnswers:
     def test_fewer_than_5_answers_returns_error_string(self, travel_agent):
@@ -111,8 +105,6 @@ class TestPlanTripInsufficientAnswers:
         agent.plan_trip(["only one answer"])
         llm.invoke.assert_not_called()
 
-
-# ── guardrail_check ──────────────────────────────────────────────────────────
 
 class TestGuardrailCheck:
     def _make_state(self, destination="Tokyo", nationality="British", interests="Culture"):
@@ -138,7 +130,7 @@ class TestGuardrailCheck:
         llm.invoke.side_effect = lambda messages: _make_response("INVALID: destination is not real")
         result = agent.guardrail_check(self._make_state(destination="xyzzy123"))
         assert result is not None
-        assert "INVALID" not in result          # prefix must be stripped
+        assert "INVALID" not in result
         assert "destination is not real" in result
 
     def test_invalid_prefix_stripped_exactly(self, travel_agent):
@@ -146,7 +138,6 @@ class TestGuardrailCheck:
         agent, llm, _ = travel_agent
         llm.invoke.side_effect = lambda messages: _make_response("INVALID: the word INVALID appears here")
         result = agent.guardrail_check(self._make_state())
-        # Old replace-all bug would strip both occurrences
         assert "INVALID appears here" in result
 
     def test_plan_trip_returns_error_on_invalid_guardrail(self, travel_agent):
@@ -155,8 +146,6 @@ class TestGuardrailCheck:
         result = agent.plan_trip(VALID_ANSWERS)
         assert "Invalid input" in result
 
-
-# ── search_info ──────────────────────────────────────────────────────────────
 
 class TestSearchInfo:
     def _make_state(self):
@@ -201,8 +190,6 @@ class TestSearchInfo:
         state = agent.search_info(self._make_state())
         assert 'error' in state['search_results']
 
-
-# ── generate_itinerary ───────────────────────────────────────────────────────
 
 class TestGenerateItinerary:
     def _make_state(self, search_results=None):

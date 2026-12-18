@@ -7,11 +7,8 @@ import os
 import pytest
 from unittest.mock import MagicMock, patch
 
-# Make sure the parent package is importable when running pytest from any directory
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-
-# ── Fake LLM response helpers ────────────────────────────────────────────────
 
 def make_llm_response(content: str):
     """Return a mock object that looks like a LangChain AIMessage."""
@@ -46,8 +43,6 @@ def reply_by_prompt(messages):
     return make_llm_response(VALID_ITINERARY)
 
 
-# ── App-level fixture ────────────────────────────────────────────────────────
-
 @pytest.fixture()
 def mock_llm():
     """Patch ChatGoogleGenerativeAI so no real API call is made."""
@@ -76,7 +71,6 @@ def mock_tavily():
 @pytest.fixture()
 def travel_agent(mock_llm, mock_tavily):
     """Return a TravelAgent with mocked LLM and Tavily."""
-    # Also patch the module-level tavily_client
     with patch('agent.tavily_client', mock_tavily):
         from agent import TravelAgent
         agent = TravelAgent()
@@ -91,7 +85,6 @@ def flask_client(mock_llm, mock_tavily):
     with patch('agent.tavily_client', mock_tavily):
         import app as flask_app
         flask_app.app.config['TESTING'] = True
-        # Reset lazy agent so it uses the mocked LLM
         flask_app.travel_agent = None
         with patch('agent.ChatGoogleGenerativeAI') as MockLLM, \
                 patch('langchain_openai.ChatOpenAI', return_value=mock_llm):
