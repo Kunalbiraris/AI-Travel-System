@@ -162,9 +162,9 @@ This experiment used an older design: `LLM_Only`, `LLM_With_Retrieval` and `Mult
 
 The experiment was run twice. The score is the hallucination score from the critic (GPT-4o-mini), where 0 means no made-up facts and 1 means all made up. Both runs used the same 10 destinations. All 60 runs finished without errors, and every trip met all four constraints (4/4).
 
-**Run 1 (13 December 2026, file `benchmark_results_v1.csv`).** The planner searched for visa rules, weather and restaurants.
+**Run 1 (file `benchmark_results_v1.csv`).** The planner searched for visa rules, weather and restaurants.
 
-**Run 2 (17 December 2026, file `benchmark_results.csv`).** During testing, the author noticed that an itinerary missed a festival on the travel dates, and a human rater noticed that another itinerary missed a selected interest (nightlife). The planner was changed to also search for events in the travel month and for the selected interests, and the prompt now asks for a festivals and events section and for activities for every interest.
+**Run 2, after Run 1 (file `benchmark_results.csv`).** During testing, the author noticed that an itinerary missed a festival on the travel dates, and a human rater noticed that another itinerary missed a selected interest (nightlife). The planner was changed to also search for events in the travel month and for the selected interests, and the prompt now asks for a festivals and events section and for activities for every interest.
 
 | Configuration | Run 1 mean score | Run 2 mean score (standard deviation) | Run 2 mean time per trip |
 |---|---|---|---|
@@ -183,7 +183,7 @@ What the results show:
 
 ### Main experiment (four systems)
 
-The experiment ran on 18 December 2026 on 10 destinations, with four systems each (40 itineraries). The raw results are in `benchmark_main.csv`, the full tables in `results_main.md`, and the charts in `chart_main_accuracy.png`, `chart_main_hallucination.png`, `chart_main_time.png` and `chart_main_per_destination.png`.
+The experiment ran on 10 destinations, with four systems each (40 itineraries). The raw results are in `benchmark_main.csv`, the full tables in `results_main.md`, and the charts in `chart_main_accuracy.png`, `chart_main_hallucination.png`, `chart_main_time.png` and `chart_main_per_destination.png`.
 
 #### Table 1. Means (standard deviation) over destinations
 
@@ -234,7 +234,7 @@ The verification agent found at least one problem and revised the itinerary in 8
 
 The five rating dimensions are relevance, personalisation, clarity, factual reliability and usefulness, each on a scale from 1 to 5.
 
-**Pilot (friends, 13 to 18 December 2026).** Friends rated 8 itineraries on the website while the author shared the screen. Raters are stored under anonymous IDs in `feedback.json`. The pilot was made with an earlier version of the prompt and the raters were not blinded, so it is only a first look. In the three destinations rated in both modes (South Korea, Russia, China), web search showed no consistent advantage, and factual reliability was low in both modes (about 2 out of 5).
+**Pilot (friends).** Friends rated 8 itineraries on the website while the author shared the screen. Raters are stored under anonymous IDs in `feedback.json`. The pilot was made with an earlier version of the prompt and the raters were not blinded, so it is only a first look. In the three destinations rated in both modes (South Korea, Russia, China), web search showed no consistent advantage, and factual reliability was low in both modes (about 2 out of 5).
 
 **Planned study.** `make_rating_sets.py` builds 8 rating files from `four_countries_<label>.json`. Each rater gets 4 shuffled itineraries without the mode label and scores the five dimensions. The scores are typed into `ratings_template.csv`, and the file `rating_key.json` links each itinerary to its mode. The key must stay private until all scores are in. The planned analysis is a paired comparison of web search against model-only for the same destination and rater, with an effect size and a confidence interval.
 ```
