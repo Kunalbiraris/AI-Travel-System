@@ -1,0 +1,31 @@
+timestamp,configuration,destination,nationality,duration_days,budget_eur,interests,response_time_s,hallucination_score,hallucination_issues,constraint_score,destination_met,duration_met,budget_met,interests_met,critic_model
+2026-12-13T21:08:15.118344,LLM_Only,Tokyo,Indian,7,1500,Culture and Food,14.48,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:08:36.917054,LLM_Only,Paris,Indian,5,1200,Art and History,13.2,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:08:55.887579,LLM_Only,Bali,Indian,7,1000,Beaches and Nature,10.93,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:09:14.185947,LLM_Only,Berlin,Indian,4,800,Architecture and Food,10.09,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:09:32.907951,LLM_Only,Sydney,Indian,6,2000,Nature and Adventure,10.49,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:09:55.877375,LLM_Only,Tbilisi,Indian,6,500,Food and Culture,13.27,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:10:16.985582,LLM_Only,Thimphu,Indian,7,1200,Nature and Culture,11.79,0.2,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:10:36.170835,LLM_Only,Zanzibar,Indian,5,600,Beaches and Food,11.15,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:10:54.912575,LLM_Only,Ulaanbaatar,Indian,5,600,Culture and Adventure,10.01,0.2,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:11:13.553697,LLM_Only,Faroe Islands,Indian,4,700,Nature and Adventure,10.1,0.2,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:11:44.369385,LLM_With_Retrieval,Tokyo,Indian,7,1500,Culture and Food,22.31,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:12:08.257815,LLM_With_Retrieval,Paris,Indian,5,1200,Art and History,17.48,0.0,None,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:12:39.358171,LLM_With_Retrieval,Bali,Indian,7,1000,Beaches and Nature,22.86,0.2,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:13:04.046406,LLM_With_Retrieval,Berlin,Indian,4,800,Architecture and Food,16.65,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:13:37.893406,LLM_With_Retrieval,Sydney,Indian,6,2000,Nature and Adventure,23.98,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:14:09.402782,LLM_With_Retrieval,Tbilisi,Indian,6,500,Food and Culture,22.43,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:14:37.748577,LLM_With_Retrieval,Thimphu,Indian,7,1200,Nature and Culture,20.56,0.2,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:15:04.904485,LLM_With_Retrieval,Zanzibar,Indian,5,600,Beaches and Food,19.12,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:15:34.749226,LLM_With_Retrieval,Ulaanbaatar,Indian,5,600,Culture and Adventure,21.81,0.2,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:16:00.401891,LLM_With_Retrieval,Faroe Islands,Indian,4,700,Nature and Adventure,17.69,0.2,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:16:22.988533,MultiAgent_Revision,Tokyo,Indian,7,1500,Culture and Food,12.88,0.2,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:16:39.331984,MultiAgent_Revision,Paris,Indian,5,1200,Art and History,10.06,0.0,None,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:16:58.467018,MultiAgent_Revision,Bali,Indian,7,1000,Beaches and Nature,10.99,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:17:14.634042,MultiAgent_Revision,Berlin,Indian,4,800,Architecture and Food,9.05,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:17:34.613186,MultiAgent_Revision,Sydney,Indian,6,2000,Nature and Adventure,11.78,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:17:55.052640,MultiAgent_Revision,Tbilisi,Indian,6,500,Food and Culture,11.52,0.2,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:18:13.540747,MultiAgent_Revision,Thimphu,Indian,7,1200,Nature and Culture,10.01,0.2,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:18:33.856247,MultiAgent_Revision,Zanzibar,Indian,5,600,Beaches and Food,11.71,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:18:53.883671,MultiAgent_Revision,Ulaanbaatar,Indian,5,600,Culture and Adventure,11.35,0.1,,4/4,True,True,True,True,gpt-4o-mini
+2026-12-13T21:19:13.098006,MultiAgent_Revision,Faroe Islands,Indian,4,700,Nature and Adventure,10.22,0.2,,4/4,True,True,True,True,gpt-4o-mini

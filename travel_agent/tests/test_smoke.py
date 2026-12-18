@@ -3,15 +3,13 @@ Smoke tests — verify the app starts, routes respond, and nothing blows up
 at the outermost layer. These intentionally cover no business logic.
 """
 import json
-import pytest
-from unittest.mock import patch, MagicMock
-from conftest import VALID_ANSWERS, VALID_ITINERARY, VALID_GUARDRAIL
+from unittest.mock import MagicMock
+from conftest import VALID_ANSWERS
 
 
 class TestFlaskStartup:
     def test_app_module_imports_without_error(self):
         """The Flask app module must import cleanly (no crash on missing key etc.)."""
-        import importlib
         import app  # noqa: F401 — just checking the import
         assert app.app is not None
 
@@ -37,10 +35,6 @@ class TestRouteSmoke:
 
     def test_plan_endpoint_exists(self, flask_client, mock_llm):
         """POST /plan with valid payload must not return 404 or 405."""
-        mock_llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         resp = flask_client.post(
             '/plan',
             data=json.dumps({'answers': VALID_ANSWERS}),
@@ -49,10 +43,6 @@ class TestRouteSmoke:
         assert resp.status_code not in (404, 405)
 
     def test_plan_with_valid_payload_returns_200(self, flask_client, mock_llm):
-        mock_llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         resp = flask_client.post(
             '/plan',
             data=json.dumps({'answers': VALID_ANSWERS}),
@@ -61,10 +51,6 @@ class TestRouteSmoke:
         assert resp.status_code == 200
 
     def test_plan_response_is_json(self, flask_client, mock_llm):
-        mock_llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         resp = flask_client.post(
             '/plan',
             data=json.dumps({'answers': VALID_ANSWERS}),

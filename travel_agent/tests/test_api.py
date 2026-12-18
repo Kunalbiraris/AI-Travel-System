@@ -2,10 +2,8 @@
 API / integration tests for the Flask endpoints.
 LLM and Tavily are mocked; HTTP layer is exercised via Flask test client.
 """
-import json
-import pytest
-from unittest.mock import MagicMock, patch
-from conftest import VALID_ANSWERS, VALID_ITINERARY, VALID_GUARDRAIL
+from unittest.mock import MagicMock
+from conftest import VALID_ANSWERS, VALID_ITINERARY
 
 
 def _resp(content):
@@ -18,28 +16,23 @@ def _resp(content):
 
 class TestPlanEndpointHappyPath:
     def test_returns_200_for_valid_payload(self, flask_client, mock_llm):
-        mock_llm.invoke.side_effect = [_resp(VALID_GUARDRAIL), _resp(VALID_ITINERARY)]
         resp = flask_client.post('/plan', json={'answers': VALID_ANSWERS})
         assert resp.status_code == 200
 
     def test_response_contains_itinerary_key(self, flask_client, mock_llm):
-        mock_llm.invoke.side_effect = [_resp(VALID_GUARDRAIL), _resp(VALID_ITINERARY)]
         resp = flask_client.post('/plan', json={'answers': VALID_ANSWERS})
         body = resp.get_json()
         assert 'itinerary' in body
 
     def test_itinerary_value_is_string(self, flask_client, mock_llm):
-        mock_llm.invoke.side_effect = [_resp(VALID_GUARDRAIL), _resp(VALID_ITINERARY)]
         resp = flask_client.post('/plan', json={'answers': VALID_ANSWERS})
         assert isinstance(resp.get_json()['itinerary'], str)
 
     def test_itinerary_content_matches_llm_output(self, flask_client, mock_llm):
-        mock_llm.invoke.side_effect = [_resp(VALID_GUARDRAIL), _resp(VALID_ITINERARY)]
         resp = flask_client.post('/plan', json={'answers': VALID_ANSWERS})
         assert resp.get_json()['itinerary'] == VALID_ITINERARY
 
     def test_content_type_is_json(self, flask_client, mock_llm):
-        mock_llm.invoke.side_effect = [_resp(VALID_GUARDRAIL), _resp(VALID_ITINERARY)]
         resp = flask_client.post('/plan', json={'answers': VALID_ANSWERS})
         assert 'application/json' in resp.content_type
 
@@ -70,7 +63,7 @@ class TestPlanEndpointValidation:
 
     def test_guardrail_rejection_returned_as_itinerary(self, flask_client, mock_llm):
         """When guardrail rejects, the agent returns an error string; /plan still 200."""
-        mock_llm.invoke.return_value = _resp("INVALID: not a real destination")
+        mock_llm.invoke.side_effect = lambda messages: _resp("INVALID: not a real destination")
         resp = flask_client.post('/plan', json={'answers': VALID_ANSWERS})
         assert resp.status_code == 200
         body = resp.get_json()
@@ -82,21 +75,18 @@ class TestPlanEndpointValidation:
 
 class TestPlanEndpointEdgeCases:
     def test_budget_with_euro_symbol_processed(self, flask_client, mock_llm):
-        mock_llm.invoke.side_effect = [_resp(VALID_GUARDRAIL), _resp(VALID_ITINERARY)]
         answers = VALID_ANSWERS.copy()
         answers[2] = "€1500"
         resp = flask_client.post('/plan', json={'answers': answers})
         assert resp.status_code == 200
 
     def test_destination_with_space_in_name(self, flask_client, mock_llm):
-        mock_llm.invoke.side_effect = [_resp(VALID_GUARDRAIL), _resp(VALID_ITINERARY)]
         answers = VALID_ANSWERS.copy()
         answers[0] = "New York in December"
         resp = flask_client.post('/plan', json={'answers': answers})
         assert resp.status_code == 200
 
     def test_extra_answers_beyond_5_are_ignored(self, flask_client, mock_llm):
-        mock_llm.invoke.side_effect = [_resp(VALID_GUARDRAIL), _resp(VALID_ITINERARY)]
         answers = VALID_ANSWERS + ["extra answer", "another extra"]
         resp = flask_client.post('/plan', json={'answers': answers})
         assert resp.status_code == 200

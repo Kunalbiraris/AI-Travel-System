@@ -2,9 +2,8 @@
 Unit tests for TravelAgent methods.
 All external dependencies (LLM, Tavily) are mocked.
 """
-import pytest
 from unittest.mock import MagicMock, patch
-from conftest import VALID_ANSWERS, VALID_ITINERARY, VALID_GUARDRAIL
+from conftest import VALID_ANSWERS, VALID_ITINERARY
 
 
 def _make_response(content):
@@ -18,10 +17,6 @@ def _make_response(content):
 class TestPlanTripParsing:
     def test_destination_parsed_correctly(self, travel_agent):
         agent, llm, tavily = travel_agent
-        llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         agent.plan_trip(VALID_ANSWERS)
         # The state passed to guardrail_check contains destination="Tokyo"
         call_args = llm.invoke.call_args_list[0][0][0]
@@ -29,31 +24,19 @@ class TestPlanTripParsing:
 
     def test_dates_parsed_from_combined_answer(self, travel_agent):
         agent, llm, tavily = travel_agent
-        llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         agent.plan_trip(VALID_ANSWERS)
         # Guardrail prompt does not include dates, but itinerary prompt does
         itinerary_call = llm.invoke.call_args_list[1][0][0]
-        assert "June 2025" in itinerary_call[0].content
+        assert "June 2027" in itinerary_call[0].content
 
     def test_duration_parsed_as_integer(self, travel_agent):
         agent, llm, tavily = travel_agent
-        llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         agent.plan_trip(VALID_ANSWERS)
         itinerary_call = llm.invoke.call_args_list[1][0][0]
         assert "7 days" in itinerary_call[0].content
 
     def test_budget_integer_string_parsed(self, travel_agent):
         agent, llm, tavily = travel_agent
-        llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         answers = VALID_ANSWERS.copy()
         answers[2] = "2000"
         agent.plan_trip(answers)
@@ -63,10 +46,6 @@ class TestPlanTripParsing:
     def test_budget_float_string_parsed(self, travel_agent):
         """'1500.50' must not be mangled to '150050'."""
         agent, llm, tavily = travel_agent
-        llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         answers = VALID_ANSWERS.copy()
         answers[2] = "1500.50"
         agent.plan_trip(answers)
@@ -78,10 +57,6 @@ class TestPlanTripParsing:
     def test_budget_with_currency_symbol_stripped(self, travel_agent):
         """'€1500' or '$1500' must parse to 1500."""
         agent, llm, tavily = travel_agent
-        llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         answers = VALID_ANSWERS.copy()
         answers[2] = "€1500"
         agent.plan_trip(answers)
@@ -90,10 +65,6 @@ class TestPlanTripParsing:
 
     def test_budget_invalid_falls_back_to_default(self, travel_agent):
         agent, llm, tavily = travel_agent
-        llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         answers = VALID_ANSWERS.copy()
         answers[2] = "not-a-number"
         agent.plan_trip(answers)
@@ -102,10 +73,6 @@ class TestPlanTripParsing:
 
     def test_duration_invalid_falls_back_to_default(self, travel_agent):
         agent, llm, tavily = travel_agent
-        llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         answers = VALID_ANSWERS.copy()
         answers[1] = "two weeks"
         agent.plan_trip(answers)
@@ -114,20 +81,12 @@ class TestPlanTripParsing:
 
     def test_nationality_passed_through(self, travel_agent):
         agent, llm, tavily = travel_agent
-        llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         agent.plan_trip(VALID_ANSWERS)
         guardrail_call = llm.invoke.call_args_list[0][0][0]
         assert "British" in guardrail_call[0].content
 
     def test_interests_passed_through(self, travel_agent):
         agent, llm, tavily = travel_agent
-        llm.invoke.side_effect = [
-            _make_response(VALID_GUARDRAIL),
-            _make_response(VALID_ITINERARY),
-        ]
         agent.plan_trip(VALID_ANSWERS)
         itinerary_call = llm.invoke.call_args_list[1][0][0]
         assert "Culture" in itinerary_call[0].content
@@ -159,25 +118,24 @@ class TestGuardrailCheck:
     def _make_state(self, destination="Tokyo", nationality="British", interests="Culture"):
         return {
             'destination': destination,
-            'dates': 'June 2025',
+            'dates': 'June 2027',
             'duration': 7,
             'budget': 1500.0,
             'nationality': nationality,
             'interests': interests,
-            'current_question': 0,
             'search_results': {},
             'itinerary': None,
         }
 
     def test_valid_input_returns_none(self, travel_agent):
         agent, llm, _ = travel_agent
-        llm.invoke.return_value = _make_response("VALID")
+        llm.invoke.side_effect = lambda messages: _make_response("VALID")
         result = agent.guardrail_check(self._make_state())
         assert result is None
 
     def test_invalid_input_returns_reason(self, travel_agent):
         agent, llm, _ = travel_agent
-        llm.invoke.return_value = _make_response("INVALID: destination is not real")
+        llm.invoke.side_effect = lambda messages: _make_response("INVALID: destination is not real")
         result = agent.guardrail_check(self._make_state(destination="xyzzy123"))
         assert result is not None
         assert "INVALID" not in result          # prefix must be stripped
@@ -186,14 +144,14 @@ class TestGuardrailCheck:
     def test_invalid_prefix_stripped_exactly(self, travel_agent):
         """'INVALID: reason with INVALID word inside' must keep the inner INVALID."""
         agent, llm, _ = travel_agent
-        llm.invoke.return_value = _make_response("INVALID: the word INVALID appears here")
+        llm.invoke.side_effect = lambda messages: _make_response("INVALID: the word INVALID appears here")
         result = agent.guardrail_check(self._make_state())
         # Old replace-all bug would strip both occurrences
         assert "INVALID appears here" in result
 
     def test_plan_trip_returns_error_on_invalid_guardrail(self, travel_agent):
         agent, llm, _ = travel_agent
-        llm.invoke.return_value = _make_response("INVALID: nonsensical destination")
+        llm.invoke.side_effect = lambda messages: _make_response("INVALID: nonsensical destination")
         result = agent.plan_trip(VALID_ANSWERS)
         assert "Invalid input" in result
 
@@ -204,12 +162,11 @@ class TestSearchInfo:
     def _make_state(self):
         return {
             'destination': 'Tokyo',
-            'dates': 'June 2025',
+            'dates': 'June 2027',
             'duration': 7,
             'budget': 1500.0,
             'nationality': 'British',
             'interests': 'Culture',
-            'current_question': 0,
             'search_results': {},
             'itinerary': None,
         }
@@ -229,10 +186,10 @@ class TestSearchInfo:
         assert state['search_results'] == {}
 
     def test_month_extracted_from_named_month(self, travel_agent):
-        """'June 2025' → Tavily query contains 'June', not '10-20' or garbage."""
+        """'June 2027' → Tavily query contains 'June', not '10-20' or garbage."""
         agent, _, tavily = travel_agent
         state = self._make_state()
-        state['dates'] = "10-20 June 2025"
+        state['dates'] = "10-20 June 2027"
         agent.search_info(state)
         weather_call = tavily.search.call_args_list[1]
         query = weather_call[1]['query'] if weather_call[1] else weather_call[0][0]
@@ -251,25 +208,24 @@ class TestGenerateItinerary:
     def _make_state(self, search_results=None):
         return {
             'destination': 'Tokyo',
-            'dates': 'June 2025',
+            'dates': 'June 2027',
             'duration': 7,
             'budget': 1500.0,
             'nationality': 'British',
             'interests': 'Culture',
-            'current_question': 0,
             'search_results': search_results or {},
             'itinerary': None,
         }
 
     def test_itinerary_set_in_state(self, travel_agent):
         agent, llm, _ = travel_agent
-        llm.invoke.return_value = _make_response(VALID_ITINERARY)
+        llm.invoke.side_effect = lambda messages: _make_response(VALID_ITINERARY)
         state = agent.generate_itinerary(self._make_state())
         assert state['itinerary'] == VALID_ITINERARY
 
     def test_itinerary_generated_with_search_context(self, travel_agent):
         agent, llm, _ = travel_agent
-        llm.invoke.return_value = _make_response(VALID_ITINERARY)
+        llm.invoke.side_effect = lambda messages: _make_response(VALID_ITINERARY)
         sr = {'visa': {'results': [{'content': 'No visa needed for British'}]}}
         agent.generate_itinerary(self._make_state(search_results=sr))
         prompt_text = llm.invoke.call_args[0][0][0].content
@@ -278,6 +234,6 @@ class TestGenerateItinerary:
     def test_itinerary_with_empty_search_results(self, travel_agent):
         """Empty search_results must not raise — itinerary still generated."""
         agent, llm, _ = travel_agent
-        llm.invoke.return_value = _make_response(VALID_ITINERARY)
+        llm.invoke.side_effect = lambda messages: _make_response(VALID_ITINERARY)
         state = agent.generate_itinerary(self._make_state())
         assert state['itinerary'] is not None

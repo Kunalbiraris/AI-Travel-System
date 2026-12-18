@@ -1,7 +1,6 @@
 """
 Unit tests for config.py — env var loading and question list integrity.
 """
-import os
 import importlib
 import pytest
 
@@ -21,12 +20,14 @@ class TestConfigEnvLoading:
 
     def test_missing_gemini_key_returns_none(self, monkeypatch):
         monkeypatch.delenv('GEMINI_API_KEY', raising=False)
+        monkeypatch.setattr('dotenv.load_dotenv', lambda *args, **kwargs: None)
         import config
         importlib.reload(config)
         assert config.GEMINI_API_KEY is None
 
     def test_missing_tavily_key_returns_none(self, monkeypatch):
         monkeypatch.delenv('TAVILY_API_KEY', raising=False)
+        monkeypatch.setattr('dotenv.load_dotenv', lambda *args, **kwargs: None)
         import config
         importlib.reload(config)
         assert config.TAVILY_API_KEY is None
@@ -34,6 +35,7 @@ class TestConfigEnvLoading:
     def test_config_does_not_raise_when_env_missing(self, monkeypatch):
         monkeypatch.delenv('GEMINI_API_KEY', raising=False)
         monkeypatch.delenv('TAVILY_API_KEY', raising=False)
+        monkeypatch.setattr('dotenv.load_dotenv', lambda *args, **kwargs: None)
         try:
             import config
             importlib.reload(config)

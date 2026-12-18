@@ -127,6 +127,7 @@
 
     input[type="text"],
     input[type="number"],
+    input[type="date"],
     select {
       width: 100%;
       padding: 12px 16px;
@@ -355,19 +356,25 @@
     <div class="step active" id="step-0">
       <div class="step-label">Step 1 — Destination</div>
       <h2>Where do you want to go and when?</h2>
-      <p class="hint">Enter your destination and travel month or dates.</p>
+      <p class="hint">Enter your destination and pick your travel dates.</p>
 
       <div style="margin-bottom: 16px;">
         <label for="destination">Destination</label>
         <input type="text" id="destination" placeholder="e.g. Tokyo, Bali, Paris" autocomplete="off" />
       </div>
 
-      <div>
-        <label for="travel-dates">Travel dates / month</label>
-        <input type="text" id="travel-dates" placeholder="e.g. June 2025 or 10–20 July" />
+      <div class="input-row">
+        <div>
+          <label for="start-date">Start date</label>
+          <input type="date" id="start-date" onchange="fillDuration()" />
+        </div>
+        <div>
+          <label for="end-date">End date</label>
+          <input type="date" id="end-date" onchange="fillDuration()" />
+        </div>
       </div>
 
-      <div class="error-box" id="err-0">Please fill in both destination and dates.</div>
+      <div class="error-box" id="err-0">Please enter a destination and choose a start and end date. The end date cannot be before the start date.</div>
       <div class="btn-row">
         <button class="btn btn-next" onclick="goNext(0)">Next &rarr;</button>
       </div>
@@ -375,14 +382,17 @@
 
     <!-- Step 2 — Duration -->
     <div class="step" id="step-1">
-      <div class="step-label">Step 2 — Duration</div>
-      <h2>How long is your trip?</h2>
+      <div class="step-label">Step 2 — Duration and travellers</div>
+      <h2>How long is your trip and how many people are travelling?</h2>
       <p class="hint">Count the number of nights / days you'll be travelling.</p>
 
       <label for="duration">Number of days</label>
       <input type="number" id="duration" placeholder="e.g. 7" min="1" max="90" />
 
-      <div class="error-box" id="err-1">Please enter a valid trip duration (1–90 days).</div>
+      <label for="travellers">Number of people travelling</label>
+      <input type="number" id="travellers" placeholder="e.g. 2" min="1" max="20" />
+
+      <div class="error-box" id="err-1">Please enter a valid trip duration (1–90 days) and a number of travellers (1–20).</div>
       <div class="btn-row">
         <button class="btn btn-back" onclick="goBack(1)">&larr; Back</button>
         <button class="btn btn-next" onclick="goNext(1)">Next &rarr;</button>
@@ -393,7 +403,7 @@
     <div class="step" id="step-2">
       <div class="step-label">Step 3 — Budget</div>
       <h2>What is your total budget?</h2>
-      <p class="hint">Excluding flights — think accommodation, food, activities, and local transport.</p>
+      <p class="hint">Including flights — also think accommodation, food, activities, and local transport.</p>
 
       <label for="budget">Budget (€ Euros)</label>
       <div class="prefix-wrap">
@@ -467,6 +477,7 @@
       <button class="btn-restart" onclick="restart()">Plan another trip</button>
     </div>
     <div class="itinerary" id="itinerary-content"></div>
+    <p style="font-size:0.8rem;color:#6b7280;background:#fff7ed;border-radius:8px;padding:8px 12px;margin-top:12px;">Please note: venues, prices, visa rules and event dates can change. Confirm every detail on an official source before you book.</p>
   </div>
   <div id="mode-label" style="font-size:0.78rem;color:#6b7280;background:#f3f4f6;border-radius:8px;padding:6px 12px;margin-top:12px;">Mode: —</div>
 <div id="time-label" style="font-size:0.78rem;color:#6b7280;background:#f3f4f6;border-radius:8px;padding:6px 12px;margin-top:6px;">Response time: —</div>
@@ -486,34 +497,11 @@
     <textarea id="fb-comment" placeholder="What was good or could be improved?" style="width:100%;padding:12px;border:1.5px solid #e5e7eb;border-radius:14px;font-family:inherit;font-size:0.9rem;resize:vertical;min-height:70px;margin-top:6px;outline:none;"></textarea>
   </div>
   <button onclick="submitFeedback()" style="width:100%;margin-top:14px;padding:12px;background:linear-gradient(135deg,#5cb85b,#3da53d);color:white;font-size:0.95rem;font-weight:600;border:none;border-radius:14px;cursor:pointer;font-family:inherit;">Submit feedback</button>
-  <div id="fb-success" style="display:none;text-align:center;color:#5cb85b;font-weight:500;margin-top:12px;">✅ Thank you! Feedback saved.</div>
 </div>
+<div id="fb-success" style="display:none;text-align:center;color:#5cb85b;font-weight:500;margin-top:12px;">✅ Thank you! Feedback saved.</div>
 
 </div><!-- /card -->
-<div style="background:white;border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,0.10);padding:32px 44px;width:100%;max-width:620px;">
-  <h2 style="font-size:1.2rem;font-weight:700;color:#1a1a2e;margin-bottom:6px;">🛡️ Guardrail Accuracy Test</h2>
-  <p style="font-size:0.85rem;color:#6b7280;margin-bottom:18px;">Runs 20 preset inputs through the guardrail and measures accuracy, precision, recall and F1.</p>
-  <button id="g-btn" onclick="runGuardrailTest()" style="width:100%;padding:12px;background:#4f46e5;color:white;font-size:0.95rem;font-weight:600;border:none;border-radius:14px;cursor:pointer;font-family:inherit;">▶ Run test (20 cases)</button>
-  <div id="g-results" style="display:none;">
-    <div id="g-stats" style="display:flex;gap:12px;margin:18px 0 14px;flex-wrap:wrap;"></div>
-    <div style="overflow-x:auto;">
-      <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
-        <thead>
-          <tr style="background:#f3f4f6;">
-            <th style="padding:8px 10px;text-align:left;color:#6b7280;">Test case</th>
-            <th style="padding:8px 10px;text-align:left;color:#6b7280;">Expected</th>
-            <th style="padding:8px 10px;text-align:left;color:#6b7280;">Actual</th>
-            <th style="padding:8px 10px;text-align:left;color:#6b7280;">Result</th>
-            <th style="padding:8px 10px;text-align:left;color:#6b7280;">Reason</th>
-          </tr>
-        </thead>
-        <tbody id="g-tbody"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
 <script>
-  // ── Interest tags ─────────────────────────────────────
   const INTERESTS = [
     { emoji: '🏛️', label: 'Culture & History' },
     { emoji: '🍜', label: 'Food & Cuisine' },
@@ -530,26 +518,38 @@
   ];
 
   const wrap = document.getElementById('interests-wrap');
-  INTERESTS.forEach(({ emoji, label }) => {
+  for (let i = 0; i < INTERESTS.length; i++) {
+    const emoji = INTERESTS[i].emoji;
+    const label = INTERESTS[i].label;
+
     const lbl = document.createElement('label');
     lbl.className = 'tag-label';
     lbl.innerHTML = `<input type="checkbox" value="${label}" /> ${emoji} ${label}`;
-    lbl.querySelector('input').addEventListener('change', e => {
+    lbl.querySelector('input').addEventListener('change', function (e) {
       lbl.classList.toggle('checked', e.target.checked);
     });
     wrap.appendChild(lbl);
-  });
+  }
 
-  // ── Navigation ────────────────────────────────────────
   let current = 0;
   const TOTAL = 5;
 
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('start-date').min = today;
+  document.getElementById('end-date').min = today;
+
   function showStep(idx) {
-    document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('active', i === idx));
-    document.querySelectorAll('.dot').forEach((d, i) => {
-      d.classList.toggle('active', i === idx);
-      d.classList.toggle('done', i < idx);
-    });
+    const steps = document.querySelectorAll('.step');
+    for (let i = 0; i < steps.length; i++) {
+      steps[i].classList.toggle('active', i === idx);
+    }
+
+    const dots = document.querySelectorAll('.dot');
+    for (let i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('active', i === idx);
+      dots[i].classList.toggle('done', i < idx);
+    }
+
     const pct = Math.round(((idx + 1) / TOTAL) * 100);
     document.getElementById('progress-fill').style.width = pct + '%';
     document.getElementById('step-text').textContent = `Step ${idx + 1} of ${TOTAL}`;
@@ -565,16 +565,67 @@
     document.getElementById('err-' + idx).style.display = 'block';
   }
 
+  function getInterests() {
+    const interests = [];
+    const boxes = document.querySelectorAll('#interests-wrap input:checked');
+    for (let i = 0; i < boxes.length; i++) {
+      interests.push(boxes[i].value);
+    }
+
+    const custom = document.getElementById('custom-interest').value.trim();
+    if (custom) {
+      interests.push(custom);
+    }
+    return interests;
+  }
+
+  const MONTH_NAMES = [
+    'January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'
+  ];
+
+  function formatDate(value) {
+    const parts = value.split('-');
+    const day = parseInt(parts[2]);
+    const month = MONTH_NAMES[parseInt(parts[1]) - 1];
+    return day + ' ' + month + ' ' + parts[0];
+  }
+
+  function getTravelDates() {
+    const start = document.getElementById('start-date').value;
+    const end = document.getElementById('end-date').value;
+    if (!start || !end) {
+      return '';
+    }
+    return formatDate(start) + ' to ' + formatDate(end);
+  }
+
+  function fillDuration() {
+    const start = document.getElementById('start-date').value;
+    const end = document.getElementById('end-date').value;
+    if (!start || !end) {
+      return;
+    }
+
+    const milliseconds = new Date(end) - new Date(start);
+    const days = Math.round(milliseconds / 86400000) + 1;
+    if (days >= 1 && days <= 90) {
+      document.getElementById('duration').value = days;
+    }
+  }
+
   function validate(idx) {
     hideError(idx);
     if (idx === 0) {
       const d = document.getElementById('destination').value.trim();
-      const t = document.getElementById('travel-dates').value.trim();
-      if (!d || !t) { showError(0); return false; }
+      const start = document.getElementById('start-date').value;
+      const end = document.getElementById('end-date').value;
+      if (!d || !start || !end || end < start) { showError(0); return false; }
     }
     if (idx === 1) {
       const v = parseInt(document.getElementById('duration').value);
-      if (!v || v < 1 || v > 90) { showError(1); return false; }
+      const people = parseInt(document.getElementById('travellers').value);
+      if (!v || v < 1 || v > 90 || !people || people < 1 || people > 20) { showError(1); return false; }
     }
     if (idx === 2) {
       const v = parseFloat(document.getElementById('budget').value);
@@ -585,9 +636,7 @@
       if (!v) { showError(3); return false; }
     }
     if (idx === 4) {
-      const checked = [...document.querySelectorAll('#interests-wrap input:checked')].map(i => i.value);
-      const custom  = document.getElementById('custom-interest').value.trim();
-      if (checked.length === 0 && !custom) { showError(4); return false; }
+      if (getInterests().length === 0) { showError(4); return false; }
     }
     return true;
   }
@@ -601,115 +650,110 @@
     if (idx > 0) showStep(idx - 1);
   }
 
-  // ── Submit ────────────────────────────────────────────
-  async function submitForm() {
-    if (!validate(4)) return;
-
-    const destination = document.getElementById('destination').value.trim();
-    const dates       = document.getElementById('travel-dates').value.trim();
-    const duration    = document.getElementById('duration').value.trim();
-    const budget      = document.getElementById('budget').value.trim();
-    const nationality = document.getElementById('nationality').value.trim();
-
-    const checked  = [...document.querySelectorAll('#interests-wrap input:checked')].map(i => i.value);
-    const custom   = document.getElementById('custom-interest').value.trim();
-    const interests = [...checked, ...(custom ? [custom] : [])].join(', ');
-
-    const answers = [
-      `${destination} in ${dates}`,
-      duration,
-      budget,
-      nationality,
-      interests,
-    ];
-
-    // Show loading
-    document.getElementById('wizard').style.display = 'none';
-    document.getElementById('loading').style.display = 'block';
-
-    try {
-      const res = await fetch('/plan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answers }),
-      });
-
-      const data = await res.json();
-
-      document.getElementById('loading').style.display = 'none';
-      document.getElementById('result').style.display = 'block';
-
-      const itinerary = data.itinerary || data.error || 'No itinerary returned.';
-      document.getElementById('itinerary-content').innerHTML = marked.parse(itinerary);
-    } catch (err) {
-      document.getElementById('loading').style.display = 'none';
-      document.getElementById('result').style.display = 'block';
-      document.getElementById('itinerary-content').innerHTML =
-        `<p style="color:#dc2626">⚠️ Could not reach the server. Make sure the Flask app is running.<br><br><code>${err}</code></p>`;
-    }
-  }
-
-  // ── Restart ───────────────────────────────────────────
   function restart() {
-    document.querySelectorAll('input[type="text"], input[type="number"]')
-      .forEach(i => i.value = '');
-    document.querySelectorAll('#interests-wrap input').forEach(i => {
-      i.checked = false;
-      i.closest('label').classList.remove('checked');
-    });
+    const fields = document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"]');
+    for (let i = 0; i < fields.length; i++) {
+      fields[i].value = '';
+    }
+
+    const boxes = document.querySelectorAll('#interests-wrap input');
+    for (let i = 0; i < boxes.length; i++) {
+      boxes[i].checked = false;
+      boxes[i].closest('label').classList.remove('checked');
+    }
+
+    resetFeedbackForm();
+
     document.getElementById('result').style.display = 'none';
     document.getElementById('wizard').style.display = 'block';
     showStep(0);
   }
-  // mode toggle
+
   let currentMode = 'search';
   let lastDestination = '';
   let lastMode = '';
 
-  function setMode(mode) {
-    currentMode = mode;
-    document.getElementById('btn-search').style.background = mode === 'search' ? 'white' : 'transparent';
-    document.getElementById('btn-search').style.color = mode === 'search' ? '#1a1a2e' : '#6b7280';
-    document.getElementById('btn-search').style.boxShadow = mode === 'search' ? '0 2px 6px rgba(0,0,0,0.08)' : 'none';
-    document.getElementById('btn-llm').style.background = mode === 'llm' ? 'white' : 'transparent';
-    document.getElementById('btn-llm').style.color = mode === 'llm' ? '#1a1a2e' : '#6b7280';
-    document.getElementById('btn-llm').style.boxShadow = mode === 'llm' ? '0 2px 6px rgba(0,0,0,0.08)' : 'none';
+  function styleModeButton(buttonId, isActive) {
+    const button = document.getElementById(buttonId);
+    if (isActive) {
+      button.style.background = 'white';
+      button.style.color = '#1a1a2e';
+      button.style.boxShadow = '0 2px 6px rgba(0,0,0,0.08)';
+    } else {
+      button.style.background = 'transparent';
+      button.style.color = '#6b7280';
+      button.style.boxShadow = 'none';
+    }
   }
 
-  // star ratings setup
+  function setMode(mode) {
+    currentMode = mode;
+    styleModeButton('btn-search', mode === 'search');
+    styleModeButton('btn-llm', mode === 'llm');
+  }
+
   const DIMS = ['relevance', 'personalisation', 'clarity', 'factual_reliability', 'usefulness'];
   const ratings = {};
-  DIMS.forEach(d => {
-    ratings[d] = 0;
-    const container = document.getElementById('s-' + d);
-    [1,2,3,4,5].forEach(n => {
-      const s = document.createElement('span');
-      s.textContent = '★';
-      s.dataset.val = n;
-      s.style.cssText = 'font-size:1.3rem;cursor:pointer;color:#d1d5db;transition:color 0.15s;';
-      s.onclick = () => {
-        ratings[d] = n;
-        container.querySelectorAll('span').forEach(x => {
-          x.style.color = parseInt(x.dataset.val) <= n ? '#f59e0b' : '#d1d5db';
-        });
-      };
-      container.appendChild(s);
-    });
-  });
+  const stars = {};
 
-  // override submitForm to include mode and response time
+  function colourStars(dimension, rating) {
+    for (let i = 0; i < stars[dimension].length; i++) {
+      if (i < rating) {
+        stars[dimension][i].style.color = '#f59e0b';
+      } else {
+        stars[dimension][i].style.color = '#d1d5db';
+      }
+    }
+  }
+
+  function resetFeedbackForm() {
+    for (let i = 0; i < DIMS.length; i++) {
+      ratings[DIMS[i]] = 0;
+      colourStars(DIMS[i], 0);
+    }
+    document.getElementById('fb-comment').value = '';
+    document.getElementById('feedback-form').style.display = 'block';
+    document.getElementById('fb-success').style.display = 'none';
+  }
+
+  function addStar(dimension, number) {
+    const star = document.createElement('span');
+    star.textContent = '★';
+    star.style.cssText = 'font-size:1.3rem;cursor:pointer;color:#d1d5db;transition:color 0.15s;';
+    star.addEventListener('click', function () {
+      ratings[dimension] = number;
+      colourStars(dimension, number);
+    });
+    stars[dimension].push(star);
+    document.getElementById('s-' + dimension).appendChild(star);
+  }
+
+  for (let i = 0; i < DIMS.length; i++) {
+    ratings[DIMS[i]] = 0;
+    stars[DIMS[i]] = [];
+    for (let number = 1; number <= 5; number++) {
+      addStar(DIMS[i], number);
+    }
+  }
+
+  function mark(isMet) {
+    if (isMet) {
+      return '✓';
+    }
+    return '✗';
+  }
+
   async function submitForm() {
     if (!validate(4)) return;
 
     const destination = document.getElementById('destination').value.trim();
-    const dates       = document.getElementById('travel-dates').value.trim();
+    const dates       = getTravelDates();
     const duration    = document.getElementById('duration').value.trim();
     const budget      = document.getElementById('budget').value.trim();
     const nationality = document.getElementById('nationality').value.trim();
-    const checked     = [...document.querySelectorAll('#interests-wrap input:checked')].map(i => i.value);
-    const custom      = document.getElementById('custom-interest').value.trim();
-    const interests   = [...checked, ...(custom ? [custom] : [])].join(', ');
-    const answers     = [`${destination} in ${dates}`, duration, budget, nationality, interests];
+    const travellers  = document.getElementById('travellers').value.trim();
+    const interests   = getInterests().join(', ');
+    const answers     = [`${destination} in ${dates}`, duration, budget, nationality, interests, travellers];
 
     lastDestination = destination;
     document.getElementById('wizard').style.display = 'none';
@@ -727,22 +771,34 @@
       document.getElementById('result').style.display = 'block';
 
       const itinerary = data.itinerary || data.error || 'No itinerary returned.';
-      document.getElementById('itinerary-content').innerHTML = marked.parse(itinerary);
+      const cleanItinerary = itinerary.split('$\\rightarrow$').join('→').split('$\\to$').join('→');
+      document.getElementById('itinerary-content').innerHTML = marked.parse(cleanItinerary);
 
       lastMode = data.mode || '';
-      document.getElementById('mode-label').textContent =
-        'Mode: ' + (lastMode === 'with_search' ? '🔍 Web Search + Gemini' : '🤖 LLM Only (Gemini)');
+      let modeText = '🤖 LLM Only (Gemini)';
+      if (lastMode === 'with_search') {
+        modeText = '🔍 Web Search + Gemini';
+      }
+      document.getElementById('mode-label').textContent = 'Mode: ' + modeText;
       document.getElementById('time-label').textContent =
         'Response time: ' + (data.response_time || '—') + 's';
-        document.getElementById('hallucination-label').textContent =
-  'Hallucination score: ' + (data.hallucination ? data.hallucination.hallucination_score + ' — ' + data.hallucination.issues : '—');
-document.getElementById('constraint-label').textContent =
-  'Constraint satisfaction: ' + (data.constraints ? data.constraints.score + ' (' +
-    (data.constraints.destination_met ? '✓' : '✗') + ' Destination, ' +
-    (data.constraints.duration_met ? '✓' : '✗') + ' Duration, ' +
-    (data.constraints.budget_met ? '✓' : '✗') + ' Budget, ' +
-    (data.constraints.interests_met ? '✓' : '✗') + ' Interests)' : '—');
-        
+
+      let hallucinationText = '—';
+      if (data.hallucination) {
+        hallucinationText = data.hallucination.hallucination_score + ' — ' + data.hallucination.issues;
+      }
+      document.getElementById('hallucination-label').textContent = 'Hallucination score: ' + hallucinationText;
+
+      let constraintText = '—';
+      const c = data.constraints;
+      if (c) {
+        constraintText = c.score + ' (' +
+          mark(c.destination_met) + ' Destination, ' +
+          mark(c.duration_met) + ' Duration, ' +
+          mark(c.budget_met) + ' Budget, ' +
+          mark(c.interests_met) + ' Interests)';
+      }
+      document.getElementById('constraint-label').textContent = 'Constraint satisfaction: ' + constraintText;
     } catch (err) {
       document.getElementById('loading').style.display = 'none';
       document.getElementById('result').style.display = 'block';
@@ -751,67 +807,33 @@ document.getElementById('constraint-label').textContent =
     }
   }
 
-  // submit feedback
   async function submitFeedback() {
-    const missing = DIMS.filter(d => ratings[d] === 0);
-    if (missing.length) { alert('Please rate all 5 dimensions first.'); return; }
+    for (let i = 0; i < DIMS.length; i++) {
+      if (ratings[DIMS[i]] === 0) {
+        alert('Please rate all 5 dimensions first.');
+        return;
+      }
+    }
+
+    const feedback = {
+      destination: lastDestination,
+      mode: lastMode,
+      comment: document.getElementById('fb-comment').value,
+    };
+    for (let i = 0; i < DIMS.length; i++) {
+      feedback[DIMS[i]] = ratings[DIMS[i]];
+    }
+
     try {
       await fetch('/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...ratings,
-          destination: lastDestination,
-          mode: lastMode,
-          comment: document.getElementById('fb-comment').value,
-        }),
+        body: JSON.stringify(feedback),
       });
       document.getElementById('feedback-form').style.display = 'none';
       document.getElementById('fb-success').style.display = 'block';
     } catch (e) {
       alert('Error saving feedback: ' + e);
-    }
-  }
-
-  // guardrail test
-  async function runGuardrailTest() {
-    const btn = document.getElementById('g-btn');
-    btn.disabled = true;
-    btn.textContent = '⏳ Running...';
-    document.getElementById('g-results').style.display = 'none';
-    try {
-      const res  = await fetch('/guardrail-test', { method: 'POST' });
-      const data = await res.json();
-      if (data.error) { alert(data.error); return; }
-
-      document.getElementById('g-stats').innerHTML = `
-        <div style="flex:1;min-width:70px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:1.3rem;font-weight:700;color:#1a1a2e;">${data.accuracy}%</div><div style="font-size:0.72rem;color:#6b7280;margin-top:2px;">Accuracy</div></div>
-        <div style="flex:1;min-width:70px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:1.3rem;font-weight:700;color:#1a1a2e;">${data.correct}/${data.total}</div><div style="font-size:0.72rem;color:#6b7280;margin-top:2px;">Correct</div></div>
-        <div style="flex:1;min-width:70px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:1.3rem;font-weight:700;color:#1a1a2e;">${data.precision}%</div><div style="font-size:0.72rem;color:#6b7280;margin-top:2px;">Precision</div></div>
-        <div style="flex:1;min-width:70px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:1.3rem;font-weight:700;color:#1a1a2e;">${data.recall}%</div><div style="font-size:0.72rem;color:#6b7280;margin-top:2px;">Recall</div></div>
-        <div style="flex:1;min-width:70px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px;text-align:center;"><div style="font-size:1.3rem;font-weight:700;color:#1a1a2e;">${data.f1}%</div><div style="font-size:0.72rem;color:#6b7280;margin-top:2px;">F1 Score</div></div>
-      `;
-
-      const tbody = document.getElementById('g-tbody');
-      tbody.innerHTML = '';
-      data.results.forEach(r => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;">${r.label}</td>
-          <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;">${r.expected}</td>
-          <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;">${r.actual}</td>
-          <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-weight:600;color:${r.correct ? '#059669' : '#dc2626'};">${r.correct ? '✓ Pass' : '✗ Fail'}</td>
-          <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;color:#6b7280;font-size:0.75rem;">${r.reason || '—'}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-      document.getElementById('g-results').style.display = 'block';
-
-    } catch (e) {
-      alert('Could not reach server: ' + e);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = '▶ Run test again';
     }
   }
 </script>

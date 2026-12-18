@@ -10,7 +10,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 QUESTIONS = [
     "Where do you want to go and when?",
     "How long is your trip (in days)",
-    "What's your total budget (excluding flights)",
+    "What's your total budget (including flights)",
     "What's your passport nationality",
     "What are your travel interests? (Select multiple)"
 ]
